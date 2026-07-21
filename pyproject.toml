@@ -1,0 +1,19 @@
+[project]
+name = "qgis4-trips-attractions"
+version = "0.1.0"
+description = "QGIS plugin for managing tourist routes and attractions."
+authors = [
+    {name = "Paweł Strzelewicz",email = "pawel.strzelewicz83@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+]
+
+[tool.poetry]
+package-mode = false
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

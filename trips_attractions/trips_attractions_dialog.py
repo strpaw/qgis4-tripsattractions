@@ -24,8 +24,16 @@
 
 import os
 
+from qgis.core import QgsMapLayer
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
+
+from .utils.utils import (
+    exception_message_decorator,
+    get_layer
+)
+from .add_country_dialog import AddCountryDialog
+from .utils.layers import LAYER_COUNTRIES
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(
@@ -44,3 +52,10 @@ class TripsAttractionsDialog(QtWidgets.QDialog, FORM_CLASS):
         # http://qt-project.org/doc/qt-4.8/designer-using-a-ui-file.html
         # #widgets-and-dialogs-with-auto-connect
         self.setupUi(self)
+        self.add_country_button.clicked.connect(self._open_add_country_dialog)
+
+    @exception_message_decorator
+    def _open_add_country_dialog(self, checked=False):
+        layer = get_layer(name=LAYER_COUNTRIES)
+        dlg = AddCountryDialog(parent=self, layer=layer)
+        dlg.exec()

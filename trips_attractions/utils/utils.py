@@ -3,8 +3,10 @@
 This module provides helper such as decorators, interacting with layers etc.
 """
 from functools import wraps
+from typing import Any
 
 from qgis.core import (
+    QgsFeature,
     QgsMapLayer,
     QgsProject
 )
@@ -48,3 +50,30 @@ def get_layer(name: str) -> QgsMapLayer | Exception:
         raise MultipleLayersException(f"Found more than 1 layer with name '{name}' in the QGIS project.")
 
     return layers[0]
+
+
+def insert_feature(layer: QgsMapLayer,
+                   data: dict[str, Any]) -> None:
+    """Insert a new feature into a vector layer/table.
+
+    :param layer: The editable QGIS vector layer to which the feature will be added
+    :param data: Mapping of field names to attribute values. Keys should match
+            existing field names in the layer.
+    :raise:
+        RuntimeError if the feature cannot be added to the edit buffer or if
+        committing the changes fails.
+    """
+    feat = QgsFeature(layer.fields())
+    for key, value in data.items():
+        feat.setAttribute(key, value)
+
+    if not layer.isEditable():
+        layer.startEditing()
+
+    if not layer.addFeature(feat):
+        raise RuntimeError("Failed to add feature to the edit buffer.")
+
+    if not layer.commitChanges():
+        errors = layer.commitErrors()
+        layer.rollBack()
+        raise RuntimeError("\n".join(errors))

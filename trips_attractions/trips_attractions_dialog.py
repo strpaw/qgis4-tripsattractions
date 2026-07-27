@@ -33,7 +33,11 @@ from .utils.utils import (
     get_layer
 )
 from .add_country_dialog import AddCountryDialog
-from .utils.layers import LAYER_COUNTRIES
+from .add_transport_type_dialog import AddTransportTypeDialog
+from .utils.layers import (
+    LAYER_COUNTRIES,
+    LAYER_TRANSPORT_TYPES
+)
 
 # This loads your .ui file so that PyQt can populate your plugin with the elements from Qt Designer
 FORM_CLASS, _ = uic.loadUiType(
@@ -53,9 +57,16 @@ class TripsAttractionsDialog(QtWidgets.QDialog, FORM_CLASS):
         # #widgets-and-dialogs-with-auto-connect
         self.setupUi(self)
         self.add_country_button.clicked.connect(self._open_add_country_dialog)
+        self.add_transport_button.clicked.connect(self._open_add_transport_type_dialog)
 
     @exception_message_decorator
     def _open_add_country_dialog(self, checked=False):
         layer = get_layer(name=LAYER_COUNTRIES)
         dlg = AddCountryDialog(parent=self, layer=layer)
+        dlg.exec()
+
+    @exception_message_decorator
+    def _open_add_transport_type_dialog(self, checked=False):
+        layer = get_layer(name=LAYER_TRANSPORT_TYPES)
+        dlg = AddTransportTypeDialog(parent=self, layer=layer)
         dlg.exec()

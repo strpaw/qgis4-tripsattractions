@@ -1,1 +1,2 @@
 LAYER_COUNTRIES = "trips — countries"
+LAYER_TRANSPORT_TYPES = "trips — transport_types"

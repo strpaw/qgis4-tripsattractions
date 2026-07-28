@@ -29,8 +29,10 @@ from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
 
 from .utils.utils import (
+    enum_table_mapping,
     exception_message_decorator,
-    get_layer
+    get_layer,
+    insert_feature
 )
 from .add_country_dialog import AddCountryDialog
 from .add_transport_type_dialog import AddTransportTypeDialog
@@ -58,24 +60,44 @@ class TripsAttractionsDialog(QtWidgets.QDialog, FORM_CLASS):
         # http://qt-project.org/doc/qt-4.8/designer-using-a-ui-file.html
         # #widgets-and-dialogs-with-auto-connect
         self.setupUi(self)
+        self.refresh_combo_boxes()
         self.add_country_button.clicked.connect(self._open_add_country_dialog)
         self.add_transport_button.clicked.connect(self._open_add_transport_type_dialog)
         self.add_trip_button.clicked.connect(self._open_add_trip_dialog)
+        self.add_trip_button.clicked.connect(self._open_add_trip_dialog)
+
 
     @exception_message_decorator
     def _open_add_country_dialog(self, checked=False):
         layer = get_layer(name=LAYER_COUNTRIES)
         dlg = AddCountryDialog(parent=self, layer=layer)
         dlg.exec()
+        self.refresh_combo_boxes()
 
     @exception_message_decorator
     def _open_add_transport_type_dialog(self, checked=False):
         layer = get_layer(name=LAYER_TRANSPORT_TYPES)
         dlg = AddTransportTypeDialog(parent=self, layer=layer)
         dlg.exec()
+        self.refresh_combo_boxes()
 
     @exception_message_decorator
     def _open_add_trip_dialog(self, checked=False):
         layer = get_layer(name=LAYER_TRIPS)
         dlg = AddTripDialog(parent=self, layer=layer)
         dlg.exec()
+        self.refresh_combo_boxes()
+
+    @exception_message_decorator
+    def refresh_combo_boxes(self):
+        countries_mapping = enum_table_mapping(layer=get_layer(name=LAYER_COUNTRIES),
+                                               columns=("id", "name_en"))
+        trips_mapping = enum_table_mapping(layer=get_layer(name=LAYER_TRIPS),
+                                           columns=("id", "name_en"))
+        self.countries_combo.clear()
+        for country_name, country_id in countries_mapping.items():
+            self.countries_combo.addItem(country_name, country_id)
+
+        self.trips_combo.clear()
+        for trip_name, trip_id in trips_mapping.items():
+            self.trips_combo.addItem(trip_name, trip_id)

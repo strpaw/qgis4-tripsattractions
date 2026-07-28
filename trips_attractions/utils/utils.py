@@ -7,7 +7,9 @@ from typing import Any
 
 from qgis.core import (
     QgsFeature,
+    QgsFeatureRequest,
     QgsMapLayer,
+    QgsMapLayerType,
     QgsProject
 )
 from qgis.PyQt.QtWidgets import (
@@ -77,3 +79,26 @@ def insert_feature(layer: QgsMapLayer,
         errors = layer.commitErrors()
         layer.rollBack()
         raise RuntimeError("\n".join(errors))
+
+
+def enum_table_mapping(layer: QgsMapLayer,
+                       columns: tuple[str, str]) -> dict[int, str]:
+    """Get mapping between primary keys and human friendly value name for enum tables (cuntries, trips)
+
+    :param layer:
+    :param columns:
+    :return:
+    """
+    if layer.type() != QgsMapLayerType.VectorLayer:
+        raise ValueError("Layer is not vector type")
+
+    request = QgsFeatureRequest().setSubsetOfAttributes([columns[0], columns[1]], layer.fields())
+    data = {
+        feature[columns[1]]: feature[columns[0]]
+        for feature in layer.getFeatures(request)
+    }
+
+    if not data:
+        raise ValueError("No data found")
+
+    return data

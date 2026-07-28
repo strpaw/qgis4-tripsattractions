@@ -239,7 +239,7 @@
       <string>Name en</string>
      </property>
     </widget>
-    <widget class="QPushButton" name="insert_trip_push_button">
+    <widget class="QPushButton" name="insert_attraction_push_button">
      <property name="geometry">
       <rect>
        <x>285</x>

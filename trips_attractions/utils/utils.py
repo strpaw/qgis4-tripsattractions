@@ -3,6 +3,7 @@
 This module provides helper such as decorators, interacting with layers etc.
 """
 from functools import wraps
+from pathlib import Path
 from typing import Any
 
 from qgis.core import (
@@ -102,3 +103,12 @@ def enum_table_mapping(layer: QgsMapLayer,
         raise ValueError("No data found")
 
     return data
+
+
+def format_image_path(img_path: Path) -> str:
+    return f"{img_path.parent.name}/{img_path.name}"
+
+
+def read_image(img_path: Path) -> bytes:
+    with img_path.open("rb") as f:
+        return f.read()

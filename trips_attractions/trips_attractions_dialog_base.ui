@@ -144,7 +144,10 @@
       </rect>
      </property>
     </widget>
-    <widget class="QLineEdit" name="imge_path_line_edit">
+    <widget class="QLineEdit" name="image_path_line_edit">
+     <property name="enabled">
+      <bool>true</bool>
+     </property>
      <property name="geometry">
       <rect>
        <x>410</x>
@@ -152,6 +155,9 @@
        <width>181</width>
        <height>26</height>
       </rect>
+     </property>
+     <property name="readOnly">
+      <bool>true</bool>
      </property>
     </widget>
     <widget class="QLineEdit" name="attraction_name_en_line_edit">

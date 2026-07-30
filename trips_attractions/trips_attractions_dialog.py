@@ -23,21 +23,26 @@
 """
 
 import os
+from pathlib import Path
 
 from qgis.core import QgsMapLayer
 from qgis.PyQt import uic
 from qgis.PyQt import QtWidgets
+from qgis.core import QgsMessageLog, Qgis
 
 from .utils.utils import (
     enum_table_mapping,
     exception_message_decorator,
+    format_image_path,
     get_layer,
-    insert_feature
+    insert_feature,
+    read_image
 )
 from .add_country_dialog import AddCountryDialog
 from .add_transport_type_dialog import AddTransportTypeDialog
 from .add_trip_dialog import AddTripDialog
 from .utils.layers import (
+    LAYER_ATTRACTIONS,
     LAYER_COUNTRIES,
     LAYER_TRANSPORT_TYPES,
     LAYER_TRIPS
@@ -65,7 +70,9 @@ class TripsAttractionsDialog(QtWidgets.QDialog, FORM_CLASS):
         self.add_transport_button.clicked.connect(self._open_add_transport_type_dialog)
         self.add_trip_button.clicked.connect(self._open_add_trip_dialog)
         self.add_trip_button.clicked.connect(self._open_add_trip_dialog)
-
+        self.insert_attraction_push_button.clicked.connect(self._insert_attraction)
+        self.image_select_push_button.clicked.connect(self._select_image)
+        self.image_path: Path | None = None
 
     @exception_message_decorator
     def _open_add_country_dialog(self, checked=False):
@@ -101,3 +108,36 @@ class TripsAttractionsDialog(QtWidgets.QDialog, FORM_CLASS):
         self.trips_combo.clear()
         for trip_name, trip_id in trips_mapping.items():
             self.trips_combo.addItem(trip_name, trip_id)
+
+    def _select_image(self):
+        image_path, _ = QtWidgets.QFileDialog.getOpenFileName(
+            self,
+            "Select attraction image",  # Dialog title
+            "",  # Initial directory
+            "Images (*.png *.jpg)"
+        )
+        image_path = Path(image_path)
+        # QtWidgets.QFileDialog.getOpenFileName returns path as str
+        self.image_path = Path(image_path)
+        self.image_path_line_edit.setText(format_image_path(self.image_path))
+
+    @exception_message_decorator
+    def _insert_attraction(self, checked=False):
+        layer = get_layer(name=LAYER_ATTRACTIONS)
+        data = {
+            "trip_id": self.trips_combo.currentData(),
+            "country_id": self.countries_combo.currentData(),
+            "name_en": self.attraction_name_en_line_edit.text().strip(),
+            "name_pl": self.attraction_name_pl_line_edit.text().strip(),
+            "url": self.url_line_edit.text().strip(),
+            "description": self.description_text_edit.toPlainText().strip(),
+            "visit_date": self.visit_date_date_edit.date().toString("yyyy-MM-dd"),
+            "img_name": self.image_path_line_edit.text().strip(),
+            "img": read_image(self.image_path)
+        }
+        _ = data.pop("img", None)
+        QgsMessageLog.logMessage(
+            str(data),
+            "TripsAttractions Plugin",
+            Qgis.MessageLevel.Info,
+        )
